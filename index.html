@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 3 挑战 · Movement People</title>
+    <!-- 字体引入 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Noto+Sans+SC:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 核心配色体系 */
+        :root {
+            --primary-green: #2D9D5C;
+            --light-green: #36B86B;
+            --dark-green: #1E7D46;
+            --hover-green: #239153;
+            --bg-dark-1: #090A0F;
+            --bg-dark-2: #1B2735;
+            --bg-content: rgba(10,10,10,0.95);
+            --bg-card: rgba(26,26,26,0.9);
+            --text-primary: #F5F5F5;
+            --text-secondary: #AAAAAA;
+            --text-highlight: #36B86B;
+            --border-green: rgba(45,157,92,0.6);
+            --shadow-green: rgba(45,157,92,0.4);
+            --shadow-dark: rgba(0,0,0,0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', 'Noto Sans SC', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        /* 星空背景 */
+        .starry-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at bottom, var(--bg-dark-2) 0%, var(--bg-dark-1) 100%);
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        /* 星云效果 */
+        .nebula {
+            position: absolute;
+            width: 800px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(45, 157, 92, 0.1) 0%, rgba(45, 157, 92, 0) 70%);
+            border-radius: 50%;
+            filter: blur(80px);
+            top: 20%;
+            left: 10%;
+            animation: nebulaFloat 60s ease-in-out infinite alternate;
+            z-index: -1;
+        }
+        .nebula:nth-child(2) {
+            width: 600px;
+            height: 500px;
+            top: 40%;
+            right: 10%;
+            background: radial-gradient(circle, rgba(100, 180, 255, 0.08) 0%, rgba(100, 180, 255, 0) 70%);
+            animation-delay: 10s;
+            animation-duration: 70s;
+        }
+
+        /* 星星效果 */
+        .star {
+            position: absolute;
+            background-color: #FFFFFF;
+            border-radius: 50%;
+            animation: twinkle linear infinite, float 25s linear infinite alternate;
+            box-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        /* 流星效果 */
+        .shooting-star {
+            position: absolute;
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, white, transparent);
+            border-radius: 50%;
+            animation: shooting 3s linear infinite;
+            opacity: 0;
+            top: 20%;
+            left: -100px;
+        }
+
+        body {
+            color: var(--text-primary);
+            background-color: transparent;
+            line-height: 1.7;
+        }
+
+        /* 容器布局 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* 头部区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 20px 0;
+        }
+
+        .page-title {
+            font-size: 42px;
+            font-weight: 900;
+            background: linear-gradient(90deg, var(--primary-green), var(--light-green), var(--primary-green));
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 25px var(--shadow-green);
+            animation: gradientShift 3s ease infinite, pulse 2s infinite alternate;
+            margin-bottom: 15px;
+        }
+
+        .page-subtitle {
+            font-size: 22px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* 视频核心容器 */
+        .video-wrapper {
+            background: var(--bg-content);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 0 40px var(--shadow-green), 0 10px 30px var(--shadow-dark);
+            border: 3px solid var(--border-green);
+            margin-bottom: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232d9d5c' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.3;
+            z-index: 0;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 固定比例 */
+            border-radius: 8px;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 8px;
+        }
+
+        /* 任务说明区域 */
+        .task-description {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 60px;
+            border-left: 5px solid var(--primary-green);
+            box-shadow: 0 0 30px var(--shadow-dark), 0 0 15px var(--shadow-green);
+        }
+
+        .task-description h3 {
+            font-size: 28px;
+            color: var(--light-green);
+            margin-bottom: 20px;
+            font-weight: 800;
+        }
+
+        .task-description .core-goal {
+            font-size: 18px;
+            margin-bottom: 30px;
+            color: var(--text-primary);
+            font-weight: 500;
+            line-height: 1.8;
+        }
+
+        .task-description h4 {
+            font-size: 24px;
+            color: var(--light-green);
+            margin: 40px 0 20px;
+            font-weight: 700;
+        }
+
+        .task-description .challenge-item {
+            margin: 25px 0;
+        }
+
+        .task-description .challenge-item h5 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .task-description .example-text {
+            color: var(--text-secondary);
+            margin: 10px 0 20px;
+            padding-left: 20px;
+            border-left: 2px solid var(--border-green);
+            line-height: 1.8;
+        }
+
+        .task-description .goal-text {
+            color: var(--light-green);
+            font-style: italic;
+            margin: 10px 0 20px;
+            font-weight: 500;
+        }
+
+        .task-description .training-level {
+            background: rgba(45, 157, 92, 0.08);
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 10px 0;
+            border-left: 3px solid var(--light-green);
+        }
+
+        .task-description .training-level strong {
+            color: var(--light-green);
+            font-size: 18px;
+        }
+
+        .task-description .community-note {
+            margin-top: 40px;
+            padding: 20px;
+            background: rgba(45, 157, 92, 0.1);
+            border-radius: 8px;
+            border: 1px solid var(--border-green);
+        }
+
+        /* 操作按钮区域 */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 16px 40px;
+            background: linear-gradient(135deg, var(--primary-green) 0%, var(--dark-green) 100%);
+            color: #FFFFFF;
+            font-weight: 800;
+            text-decoration: none;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 16px;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 0 20px var(--shadow-green), 0 4px 10px var(--shadow-dark);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(30deg);
+            animation: shine 3s infinite linear;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, var(--light-green) 0%, var(--hover-green) 100%);
+            transform: translateY(-6px) scale(1.05);
+            box-shadow: 0 0 40px rgba(45, 157, 92, 0.7), 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #1A1A1A 0%, #2D2D2D 100%);
+            color: var(--text-secondary);
+            box-shadow: 0 0 15px rgba(0,0,0,0.4), 0 4px 10px rgba(0,0,0,0.2);
+            border: 1px solid #444;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #2D2D2D 0%, #3F3F3F 100%);
+            color: #FFFFFF;
+            box-shadow: 0 0 30px rgba(0,0,0,0.7), 0 8px 20px rgba(0,0,0,0.3);
+            border-color: #555;
+        }
+
+        /* 底部信息 */
+        .footer-note {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            background: var(--bg-card);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-green);
+            color: var(--text-secondary);
+            font-size: 15px;
+        }
+
+        .footer-note strong {
+            color: var(--light-green);
+            font-weight: 700;
+        }
+
+        /* 导航链接样式 */
+        .home-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .home-link:hover {
+            color: var(--light-green);
+            transform: translateX(-5px);
+        }
+
+        .home-link i {
+            margin-right: 8px;
+        }
+
+        /* 动画定义 */
+        @keyframes nebulaFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, -30px) scale(1.1); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(20px, -20px) rotate(15deg); }
+        }
+
+        @keyframes shooting {
+            0% { 
+                transform: translateX(0) rotate(10deg);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translateX(2000px) rotate(10deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes pulse {
+            from { text-shadow: 0 0 25px rgba(45, 157, 92, 0.6); }
+            to { text-shadow: 0 0 45px rgba(45, 157, 92, 0.9); }
+        }
+
+        @keyframes shine {
+            0% { transform: rotate(30deg) translateX(-100%); }
+            100% { transform: rotate(30deg) translateX(100%); }
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 32px;
+                letter-spacing: 2px;
+            }
+
+            .page-subtitle {
+                font-size: 18px;
+                padding: 0 10px;
+            }
+
+            .video-wrapper {
+                padding: 15px;
+                margin-bottom: 40px;
+            }
+
+            .task-description {
+                padding: 25px;
+                margin-bottom: 40px;
+            }
+
+            .task-description h3 {
+                font-size: 24px;
+            }
+
+            .task-description h4 {
+                font-size: 20px;
+            }
+
+            .task-description .challenge-item h5 {
+                font-size: 18px;
+            }
+
+            .action-buttons {
+                gap: 20px;
+            }
+
+            .btn {
+                padding: 14px 30px;
+                font-size: 15px;
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px 15px;
+            }
+
+            .page-title {
+                font-size: 26px;
+            }
+
+            .task-description {
+                padding: 20px 15px;
+            }
+
+            .task-description .training-level {
+                padding: 10px 15px;
+            }
+
+            .footer-note {
+                font-size: 14px;
+                padding: 15px;
+            }
+        }
+    </style>
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 星空背景容器 -->
+    <div class="starry-bg" id="starry-bg">
+        <div class="nebula"></div>
+        <div class="nebula"></div>
+        <div class="shooting-star"></div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 返回主页链接（顶部） -->
+        <a href="https://johnchen-spc.github.io/14-days-challenge-Movement-people/" class="home-link" onclick="goHome(event)">
+            <i class="fas fa-arrow-left"></i> 返回14天挑战主页
+        </a>
+
+        <!-- 页面头部 -->
+        <div class="header">
+            <h1 class="page-title">Day 3 · 掌控节奏</h1>
+            <p class="page-subtitle">微自律 × 不断线 × 小胜利感</p>
+        </div>
+
+        <!-- 视频核心区域 -->
+        <div class="video-wrapper">
+            <div class="video-container">
+                <iframe 
+                    src="https://player.xinpianchang.com/?aid=13551295&amp;mid=xv5YwjoJx2O460PX" 
+                    allowfullscreen="" 
+                    allow="fullscreen" 
+                    frameborder="0" 
+                    style="border: medium;"
+                ></iframe>
+            </div>
+        </div>
+
+        <!-- 任务说明区域 -->
+        <div class="task-description">
+            <h3>📋 Day 3 任务说明</h3>
+            
+            <p class="core-goal">🎯 今日主题：掌控节奏，打造微自律</p>
+            <p class="core-goal">今天的目标不是训练量，而是 学会自己掌控节奏，让自律成为习惯。<br>
+            重点：微自律 + 不断线 + 小胜利感</p>
+
+            <h4>📌 Task 1｜心理任务（1–3 分钟）</h4>
+            <div class="challenge-item">
+                <p>写一句话：<br>
+                “今天我最想逃避/最抗拒的事情是什么？”</p>
+                <div class="example-text">
+                    例子：<br>
+                    “我很累，不想训练”<br>
+                    “我酸到不行”<br>
+                    “我想拖延”
+                </div>
+                <p>先意识到阻力，胜利就开始一半了。</p>
+            </div>
+
+            <h4>📌 Task 2｜行为任务：选择一个极小行动完成（任选 1 个）</h4>
+            <div class="challenge-item">
+                <p>今天不追求强度，只要主动掌控自己。</p>
+                <div class="example-text">
+                    例如：<br>
+                    🚶‍♂️ 清晨 5 分钟走动或伸展<br>
+                    💧 喝一大杯水<br>
+                    📝 列出今天最重要的 1 件事并完成<br>
+                    🛏 提前 30 分钟睡觉<br>
+                    🏋️ 完成 1 轮训练或 5 个深蹲<br>
+                    📚 复习或学习 15 个新单词/概念<br>
+                    🧘 做 3 分钟专注呼吸/冥想
+                </div>
+                <p>选择一个并完成它，你就完成了 Day 3 的核心行为任务。</p>
+            </div>
+
+            <h4>📌 Task 3｜训练任务（根据状态选择）</h4>
+            <div class="challenge-item">
+                <p>训练重点：慢动作、控制节奏、感受身体</p>
+                
+                <div class="training-level">
+                    <strong>A. 低强度（适合酸痛）</strong><br>
+                    深蹲 10 → 慢下慢上<br>
+                    俯卧撑 6 → 控制呼吸<br>
+                    平板支撑 30 秒 → 核心发力
+                </div>
+
+                <div class="training-level">
+                    <strong>B. 标准</strong><br>
+                    深蹲跳 12 → 慢动作<br>
+                    俯卧撑 10 → 控制呼吸<br>
+                    平板支撑 40 秒<br>
+                    轻跳绳 1 分钟
+                </div>
+
+                <div class="training-level">
+                    <strong>C. 进阶</strong><br>
+                    深蹲跳 15 → 控制节奏<br>
+                    俯卧撑 12 → 每次胸部下降慢 2 秒<br>
+                    平板支撑 60 秒<br>
+                    波比跳 8
+                </div>
+
+                <p>都是1组就好，今天不比次数比“掌控感”，做完就算成功。</p>
+            </div>
+
+            <h4>📌 Task 4｜复盘任务（易回答版）</h4>
+            <div class="challenge-item">
+                <p>请回答三个简单问题：</p>
+                <p>1️⃣ 今天我最想逃避/最抗拒的事情是什么？</p>
+                <p>2️⃣ 完成这个小行动后，我的身体或心情有什么变化？</p>
+                <p>3️⃣ 今天我学到的一点关于自律或掌控自己的经验是什么？</p>
+                <p>每个问题写一两句话就可以，简单明了。</p>
+            </div>
+
+            <h4>📌 Task 5｜一句话记录</h4>
+            <div class="challenge-item">
+                <p>写一句总结，例如：</p>
+                <div class="example-text">
+                    “我掌控了节奏。”<br>
+                    “先做一点就好。”
+                </div>
+                <p>——Aye ，当你累的时候，正是蜕变的时候，挺过 Day 3，你已经超过 80% 的人</p>
+            </div>
+
+            <div class="community-note">
+                <strong>完成后请发到社群：</strong><br><br>
+                1. Task 1 写下的抗拒事情<br>
+                2. 你选择并完成的极小行动（Task 2）<br>
+                3. 你选择的训练等级及完成情况（Task 3）<br>
+                4. Task 4 的三个复盘问题回答<br>
+                5. Task 5 的一句话记录<br><br>
+                微自律的核心是“不断线”，今天的小胜利，就是明天的大基础
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons">
+            <a href="#" class="btn" onclick="completeDay1(event)">完成挑战 ✅</a>
+            <a href="#" class="btn btn-secondary" onclick="goHome(event)">返回主页 ←</a>
+        </div>
+
+        <!-- 底部说明 -->
+        <div class="footer-note">
+            <p>📌 提示：完成视频学习后，请按照挑战要求完成当日任务，并在社群打卡</p>
+            <p>💡 <strong>微自律不是完美，而是持续——今天的一小步，胜过明天的空许愿</strong></p>
+        </div>
+    </div>
+
+    <script>
+        // 动态生成星空背景
+        function createStarryBackground() {
+            const container = document.getElementById('starry-bg');
+            const starCount = 300;
+
+            // 创建星星
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+
+                // 随机位置
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+
+                // 随机大小
+                const size = Math.random() * 4 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+
+                // 随机透明度
+                const opacity = Math.random() * 0.9 + 0.1;
+                star.style.opacity = opacity;
+
+                // 随机动画时长
+                const duration = Math.random() * 15 + 5;
+                star.style.animationDuration = `${duration}s`;
+                star.style.animationDelay = `${Math.random() * 15}s`;
+
+                container.appendChild(star);
+            }
+
+            // 定时生成流星
+            setInterval(() => {
+                const shootingStar = document.createElement('div');
+                shootingStar.classList.add('shooting-star');
+                shootingStar.style.top = `${Math.random() * 80 + 10}%`;
+                shootingStar.style.left = '-100px';
+                shootingStar.style.animationDuration = `${Math.random() * 2 + 2}s`;
+                
+                container.appendChild(shootingStar);
+                
+                // 3秒后移除流星
+                setTimeout(() => {
+                    shootingStar.remove();
+                }, 3000);
+            }, 8000);
+        }
+
+        // 统一的返回主页函数
+        function goHome(event) {
+            // 阻止默认行为
+            if (event) event.preventDefault();
+            // 强制跳转
+            window.location.href = 'https://johnchen-spc.github.io/14-days-challenge-Movement-people/';
+        }
+
+        // 完成挑战按钮逻辑
+        function completeDay1(event) {
+            event.preventDefault();
+            
+            const btn = event.currentTarget;
+            btn.style.transform = 'translateY(-2px) scale(0.98)';
+            
+            // 存储打卡状态
+            localStorage.setItem('day3Completed', 'true');
+            
+            setTimeout(() => {
+                alert('🎉 Day 3 挑战打卡成功！\n进度已记录，返回主页可查看');
+                // 完成挑战后也跳转到主页
+                goHome();
+            }, 300);
+        }
+
+        // 页面加载时生成星空
+        window.onload = function() {
+            createStarryBackground();
+            
+            // 视频加载优化
+            const videoIframe = document.querySelector('.video-container iframe');
+            videoIframe.src = videoIframe.src; // 强制刷新确保加载
+
+            // 额外保障：给所有返回按钮绑定事件
+            document.querySelectorAll('.home-link, .btn-secondary').forEach(el => {
+                el.addEventListener('click', goHome);
+            });
+        };
+    </script>
+</body>
+</html>
